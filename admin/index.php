@@ -19,7 +19,7 @@ if (!admin_exists()) {
         }
     }
     ?>
-    <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crear acceso | Gisel Admin</title><link rel="stylesheet" href="admin.css"></head><body>
+    <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crear acceso | Gisel Admin</title><link rel="stylesheet" href="admin.css?v=20261130-service-order"></head><body>
     <div class="login-wrap"><h1>Crear acceso administrativo</h1><p class="muted">Esta pantalla aparece una sola vez. Elegí una contraseña segura para administrar la web.</p>
     <?php if($error): ?><div class="status status-error"><?=h($error)?></div><?php endif; ?>
     <form method="post"><input type="hidden" name="action" value="setup"><div class="field"><label>Contraseña</label><input type="password" name="password" required minlength="8"></div><div class="field" style="margin-top:12px"><label>Repetir contraseña</label><input type="password" name="confirm" required minlength="8"></div><div class="actions-row"><button class="btn btn-primary">Crear acceso</button></div></form></div></body></html>
@@ -136,6 +136,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } unset($item);
             save_site($data); redirect_admin('services');
         }
+        if ($action === 'move_service') {
+            $id = (string)($_POST['id'] ?? '');
+            $direction = (string)($_POST['direction'] ?? '');
+            $count = count($data['services']);
+            $index = null;
+
+            foreach ($data['services'] as $i => $service) {
+                if (($service['id'] ?? '') === $id) {
+                    $index = $i;
+                    break;
+                }
+            }
+
+            if ($index !== null) {
+                $target = $direction === 'up' ? $index - 1 : ($direction === 'down' ? $index + 1 : $index);
+                if ($target >= 0 && $target < $count && $target !== $index) {
+                    $tmp = $data['services'][$index];
+                    $data['services'][$index] = $data['services'][$target];
+                    $data['services'][$target] = $tmp;
+                    $data['services'] = array_values($data['services']);
+                    save_site($data);
+                }
+            }
+            redirect_admin('services');
+        }
         if ($action === 'delete_service') {
             $id=(string)($_POST['id'] ?? ''); $data['services']=array_values(array_filter($data['services'],fn($x)=>($x['id']??'')!==$id)); save_site($data); redirect_admin('services');
         }
@@ -176,6 +201,11 @@ function img_url(string $path): string { return '../' . ltrim($path, '/'); }
 
 <section class="panel" id="services"><h2>Catálogo de servicios</h2><p class="muted">El precio es opcional. Si lo dejás vacío, la tarjeta se muestra sin precio.</p>
 <form method="post"><input type="hidden" name="csrf" value="<?=h($csrf)?>"><input type="hidden" name="action" value="add_service"><button class="btn btn-primary">+ Agregar servicio</button></form>
-<?php foreach($data['services'] as $item): ?><div class="item-card"><form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="<?=h($csrf)?>"><input type="hidden" name="action" value="save_service"><input type="hidden" name="id" value="<?=h($item['id'])?>"><?php if(!empty($item['image'])): ?><img src="<?=h(img_url($item['image']))?>" alt=""><?php endif; ?><div class="grid"><div class="field"><label>Nombre</label><input name="name" value="<?=h($item['name']??'')?>" required></div><div class="field"><label>Precio (opcional)</label><input name="price" value="<?=h($item['price']??'')?>"></div><div class="field full"><label>Descripción</label><textarea name="description"><?=h($item['description']??'')?></textarea></div><div class="field"><label>Foto</label><input type="file" name="image" accept="image/*"></div></div><label class="check" style="margin-top:10px"><input type="checkbox" name="enabled" value="1" <?=!empty($item['enabled'])?'checked':''?>> Publicado</label><div class="actions-row"><button class="btn btn-primary">Guardar servicio</button></div></form><form method="post"><input type="hidden" name="csrf" value="<?=h($csrf)?>"><input type="hidden" name="action" value="delete_service"><input type="hidden" name="id" value="<?=h($item['id'])?>"><button class="btn btn-danger" onclick="return confirm('¿Eliminar este servicio?')">Eliminar</button></form></div><?php endforeach; ?>
+<?php $serviceCount=count($data['services']); foreach($data['services'] as $serviceIndex=>$item): ?><div class="item-card">
+<div class="service-order-bar"><strong class="service-order-label">Orden <?=($serviceIndex+1)?> de <?=$serviceCount?></strong><div class="service-order-actions">
+<form method="post"><input type="hidden" name="csrf" value="<?=h($csrf)?>"><input type="hidden" name="action" value="move_service"><input type="hidden" name="id" value="<?=h($item['id'])?>"><input type="hidden" name="direction" value="up"><button class="btn btn-order" <?=($serviceIndex===0)?'disabled':''?> title="Subir este servicio">↑ Subir</button></form>
+<form method="post"><input type="hidden" name="csrf" value="<?=h($csrf)?>"><input type="hidden" name="action" value="move_service"><input type="hidden" name="id" value="<?=h($item['id'])?>"><input type="hidden" name="direction" value="down"><button class="btn btn-order" <?=($serviceIndex===$serviceCount-1)?'disabled':''?> title="Bajar este servicio">↓ Bajar</button></form>
+</div></div>
+<form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="<?=h($csrf)?>"><input type="hidden" name="action" value="save_service"><input type="hidden" name="id" value="<?=h($item['id'])?>"><?php if(!empty($item['image'])): ?><img src="<?=h(img_url($item['image']))?>" alt=""><?php endif; ?><div class="grid"><div class="field"><label>Nombre</label><input name="name" value="<?=h($item['name']??'')?>" required></div><div class="field"><label>Precio (opcional)</label><input name="price" value="<?=h($item['price']??'')?>"></div><div class="field full"><label>Descripción</label><textarea name="description"><?=h($item['description']??'')?></textarea></div><div class="field"><label>Foto</label><input type="file" name="image" accept="image/*"></div></div><label class="check" style="margin-top:10px"><input type="checkbox" name="enabled" value="1" <?=!empty($item['enabled'])?'checked':''?>> Publicado</label><div class="actions-row"><button class="btn btn-primary">Guardar servicio</button></div></form><form method="post"><input type="hidden" name="csrf" value="<?=h($csrf)?>"><input type="hidden" name="action" value="delete_service"><input type="hidden" name="id" value="<?=h($item['id'])?>"><button class="btn btn-danger" onclick="return confirm('¿Eliminar este servicio?')">Eliminar</button></form></div><?php endforeach; ?>
 </section>
 </div></body></html>
