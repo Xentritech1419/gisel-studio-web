@@ -35,7 +35,7 @@ if (!logged_in()) {
         $error = 'Contraseña incorrecta.';
     }
     ?>
-    <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gisel Admin</title><link rel="stylesheet" href="admin.css"></head><body>
+    <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gisel Admin</title><link rel="stylesheet" href="admin.css?v=20261130-service-order"></head><body>
     <div class="login-wrap"><h1>Gisel Studio · Administrador</h1><p class="muted">Ingresá tu contraseña para editar la web.</p>
     <?php if($error): ?><div class="status status-error"><?=h($error)?></div><?php endif; ?>
     <form method="post"><input type="hidden" name="action" value="login"><div class="field"><label>Contraseña</label><input type="password" name="password" required autofocus></div><div class="actions-row"><button class="btn btn-primary">Ingresar</button></div></form></div></body></html>
@@ -172,7 +172,7 @@ $csrf = csrf_token();
 function img_url(string $path): string { return '../' . ltrim($path, '/'); }
 ?>
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panel administrativo | Gisel Studio</title><link rel="stylesheet" href="admin.css"></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panel administrativo | Gisel Studio</title><link rel="stylesheet" href="admin.css?v=20261130-service-order"></head>
 <body><div class="admin-shell">
 <header class="admin-header"><div><h1>Gisel Studio · Panel administrativo</h1><div>Contenido, enlaces, productos e imágenes</div></div><div><a href="../index.html" target="_blank">Ver web</a> · <a href="?logout=1">Salir</a></div></header>
 <nav class="admin-nav"><a href="#general">General</a><a href="#buttons">Botones</a><a href="#combos">Combos</a><a href="#services">Servicios</a></nav>
