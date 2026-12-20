@@ -287,6 +287,9 @@
     if (empty) empty.hidden = items.length > 0;
     const general = waLink(config, config.whatsapp?.general || '');
     ['top-whatsapp','combos-footer-wa'].forEach(id => { const a=document.getElementById(id); if(a) a.href=general; });
+    document.querySelectorAll('[data-combo-wa]').forEach(link => {
+      link.href = waLink(config, link.getAttribute('data-combo-wa') || config.whatsapp?.combo || '');
+    });
     const title = document.getElementById('combos-footer-title');
     const text = document.getElementById('combos-footer-text');
     if (title) title.textContent = config.footer?.combosTitle || '';
