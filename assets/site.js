@@ -279,7 +279,15 @@
     setCoverImage('combos-cover', config.covers?.combos);
     const grid = document.getElementById('combos-grid');
     const empty = document.getElementById('combos-empty');
-    const items = (config.combos || []).filter(x => x.enabled !== false);
+    const items = (config.combos || []).filter(x => {
+      if (x.enabled === false) return false;
+      const isEmptyPlaceholder =
+        String(x.name || '').trim().toLowerCase() === 'nuevo combo' &&
+        !String(x.description || '').trim() &&
+        !String(x.price || '').trim() &&
+        !String(x.image || '').trim();
+      return !isEmptyPlaceholder;
+    });
     if (grid) {
       grid.innerHTML = '';
       items.forEach(item => grid.appendChild(productCard(item, 'combo', config)));
