@@ -30,15 +30,49 @@
     return String(template || '').replaceAll('{name}', name || '');
   }
 
+  const cardSizes = '(max-width: 680px) calc(100vw - 32px), (max-width: 980px) 46vw, 30vw';
+  const coverSizes = '(max-width: 680px) calc(100vw - 24px), (max-width: 1260px) calc(100vw - 86px), 1208px';
+
+  function imageSources(path, kind) {
+    const original = assetUrl(path);
+    const clean = String(path || '').replace(/^\.\//,'').replace(/^\//,'');
+    if (/^api\/media\.php\?f=[a-zA-Z0-9._%-]+$/.test(clean)) {
+      const widths = kind==='logo' ? [160,320] : [480,768,1200];
+      const url = w => original + '&w=' + w;
+      return {src:url(widths[0]), srcset:widths.map(w=>url(w)+' '+w+'w').join(', '), original};
+    }
+    if (kind==='cover' && /^assets\/portada-(catalogo|combos)\.jpg$/.test(clean)) {
+      const stem=clean.replace(/\.jpg$/,'');
+      return {src:assetUrl(stem+'-480.webp'),srcset:assetUrl(stem+'-480.webp')+' 480w, '+assetUrl(stem+'-768.webp')+' 768w, '+original+' 1000w',original};
+    }
+    if (kind==='card' && /^assets\/servicios-pies(?:-480|-768)?\.webp$/.test(clean)) {
+      return {src:assetUrl('assets/servicios-pies-480.webp'),srcset:assetUrl('assets/servicios-pies-480.webp')+' 480w, '+assetUrl('assets/servicios-pies-768.webp')+' 768w',original};
+    }
+    if (kind==='logo' && clean==='assets/logo-circular-final.webp') {
+      return {src:assetUrl('assets/logo-circular-160.webp'),srcset:assetUrl('assets/logo-circular-160.webp')+' 160w, '+original+' 440w',original};
+    }
+    return {src:original,srcset:'',original};
+  }
+
+  function applyImage(el, path, kind, sizes) {
+    if (!el || !path) return;
+    const source=imageSources(path,kind);
+    el.decoding='async';
+    el.sizes=sizes;
+    if(source.srcset) el.srcset=source.srcset; else el.removeAttribute('srcset');
+    el.src=source.src;
+  }
+
   function setImage(id, path) {
-    const el = document.getElementById(id);
-    if (el && path) el.src = assetUrl(path);
+    applyImage(document.getElementById(id),path,'logo','80px');
   }
 
   function setCoverImage(id, path) {
-    const el = document.getElementById(id);
+    const el=document.getElementById(id);
     if (!el || !path) return;
-    el.src = assetUrl(path);
+    el.fetchPriority='high';
+    el.loading='eager';
+    applyImage(el,path,'cover',coverSizes);
   }
 
   function applyBrand(config) {
@@ -54,63 +88,6 @@
     const fc = document.getElementById('footer-city');
     if (fb) fb.textContent = brand.name || 'Gisel Studio de Belleza';
     if (fc) fc.textContent = brand.city || '';
-  }
-
-  const homeLayerArt = {};
-
-  async function readPosterFragments(prefix, count, version) {
-    const names = Array.from({length:count}, (_,i)=>String(i+1).padStart(2,'0'));
-    const parts = await Promise.all(names.map(async name => {
-      const response = await fetch(`${base}/assets/${prefix}-${name}.txt?v=${version}`, {cache:'no-store'});
-      if (!response.ok) throw new Error('No se pudo cargar el arte del home');
-      return (await response.text()).replace(/\s+/g,'');
-    }));
-    return `data:image/webp;base64,${parts.join('')}`;
-  }
-
-  function imageFromDataUrl(dataUrl) {
-    return new Promise((resolve,reject)=>{
-      const img=new Image();
-      img.onload=()=>resolve(img);
-      img.onerror=()=>reject(new Error('No se pudo decodificar el arte del home'));
-      img.src=dataUrl;
-    });
-  }
-
-  function roundedRectPath(ctx,x,y,w,h,r) {
-    const rr=Math.min(r,w/2,h/2);
-    ctx.beginPath();
-    ctx.moveTo(x+rr,y);
-    ctx.arcTo(x+w,y,x+w,y+h,rr);
-    ctx.arcTo(x+w,y+h,x,y+h,rr);
-    ctx.arcTo(x,y+h,x,y,rr);
-    ctx.arcTo(x,y,x+w,y,rr);
-    ctx.closePath();
-  }
-
-  function cropPoster(source, box, shape='round') {
-    const [x1,y1,x2,y2]=box;
-    const sx=x1/1024*source.naturalWidth;
-    const sy=y1/1536*source.naturalHeight;
-    const sw=(x2-x1)/1024*source.naturalWidth;
-    const sh=(y2-y1)/1536*source.naturalHeight;
-    const outW=Math.max(2,Math.round(sw*2));
-    const outH=Math.max(2,Math.round(sh*2));
-    const canvas=document.createElement('canvas');
-    canvas.width=outW; canvas.height=outH;
-    const ctx=canvas.getContext('2d');
-    ctx.save();
-    if(shape==='circle'){
-      ctx.beginPath();
-      ctx.arc(outW/2,outH/2,Math.min(outW,outH)/2-1,0,Math.PI*2);
-      ctx.clip();
-    }else{
-      roundedRectPath(ctx,1,1,outW-2,outH-2,outH*.48);
-      ctx.clip();
-    }
-    ctx.drawImage(source,sx,sy,sw,sh,0,0,outW,outH);
-    ctx.restore();
-    return canvas.toDataURL('image/webp',.94);
   }
 
   function createTikTokArt(size=180) {
@@ -152,29 +129,6 @@
     return canvas.toDataURL('image/webp',.95);
   }
 
-  async function loadHomeArtwork() {
-    const img=document.getElementById('poster-art');
-    if(!img) return;
-    const dataUrl=await readPosterFragments('home-v6',13,'20261030-base-v6');
-    await new Promise((resolve,reject)=>{
-      img.onload=()=>{img.classList.add('is-loaded');resolve();};
-      img.onerror=()=>reject(new Error('No se pudo reconstruir el fondo del home'));
-      img.src=dataUrl;
-    });
-  }
-
-  async function loadHomeLayerArt() {
-    const sourceUrl=await readPosterFragments('home-v5',10,'20261029-original-v5');
-    const source=await imageFromDataUrl(sourceUrl);
-    homeLayerArt.combos=cropPoster(source,[157,892,867,1035]);
-    homeLayerArt.catalogo=cropPoster(source,[157,1050,867,1194]);
-    homeLayerArt.whatsapp=cropPoster(source,[157,1207,867,1352]);
-    homeLayerArt.instagram=cropPoster(source,[346,792,434,880],'circle');
-    homeLayerArt.facebook=cropPoster(source,[469,792,557,880],'circle');
-    homeLayerArt.maps=cropPoster(source,[592,792,680,880],'circle');
-    homeLayerArt.tiktok=createTikTokArt();
-  }
-
   function renderHome(config) {
     const socials=document.getElementById('socials');
     const socialOrder=['instagram','facebook','tiktok','maps'];
@@ -190,10 +144,12 @@
         a.setAttribute('aria-label',item.label||id);
         if(active){a.target='_blank';a.rel='noopener';}
         else{a.setAttribute('aria-disabled','true');a.addEventListener('click',e=>e.preventDefault());}
-        const art=document.createElement('img');
-        art.src=homeLayerArt[id]||'';
-        art.alt='';
-        a.appendChild(art);
+        if(id==='tiktok'){
+          const art=document.createElement('img');
+          art.src=createTikTokArt();
+          art.alt='';
+          a.appendChild(art);
+        }
         const label=document.createElement('span');
         label.className='sr-only';
         label.textContent=item.label||id;
@@ -228,19 +184,19 @@
         a.href=isWa?waLink(config,config.whatsapp?.general||''):linkUrl(item.url);
         if(isWa||/^(https?:)/i.test(item.url||'')){a.target='_blank';a.rel='noopener';}
         a.setAttribute('aria-label',[item.title,item.eyebrow].filter(Boolean).join(' — '));
-        const art=document.createElement('img');
-        art.src=homeLayerArt[id]||'';
-        art.alt='';
-        a.appendChild(art);
+        const label=document.createElement('span');
+        label.className='sr-only';
+        label.textContent=item.title;
+        a.appendChild(label);
         actions.appendChild(a);
       });
     }
   }
 
-  function productCard(item, kind, config) {
+  function productCard(item, kind, config, index) {
     const article = document.createElement('article');
     article.className = 'product-card';
-    const image = item.image ? `<div class="product-image-wrap"><img class="product-image" src="${esc(assetUrl(item.image))}" alt="${esc(item.name || '')}" loading="lazy"></div>` : '';
+    const image = item.image ? '<div class="product-image-wrap"></div>' : '';
     const badge = item.badgeText ? `<span class="product-badge" style="--badge:${colorSafe(item.badgeColor)}">${esc(item.badgeText)}</span>` : '';
     const price = item.price ? `<div class="product-price">${esc(item.price)}</div>` : '';
     const template = kind === 'combo' ? config.whatsapp?.combo : config.whatsapp?.catalog;
@@ -254,6 +210,15 @@
         <p>${esc(item.description || '')}</p>
         <a class="btn btn-primary" href="${esc(waLink(config, message))}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Consultar por WhatsApp</a>
       </div>`;
+    if(item.image){
+      const img=document.createElement('img');
+      img.className='product-image';
+      img.alt=item.name || '';
+      img.loading=kind==='service' && index===0 ? 'eager' : 'lazy';
+      img.fetchPriority=kind==='service' && index===0 ? 'auto' : 'low';
+      applyImage(img,item.image,'card',cardSizes);
+      article.querySelector('.product-image-wrap').appendChild(img);
+    }
     return article;
   }
 
@@ -264,7 +229,7 @@
     const items = (config.services || []).filter(x => x.enabled !== false);
     if (grid) {
       grid.innerHTML = '';
-      items.forEach(item => grid.appendChild(productCard(item, 'service', config)));
+      items.forEach((item,index) => grid.appendChild(productCard(item, 'service', config,index)));
     }
     if (empty) empty.hidden = items.length > 0;
     const general = waLink(config, config.whatsapp?.general || '');
@@ -290,7 +255,7 @@
     });
     if (grid) {
       grid.innerHTML = '';
-      items.forEach(item => grid.appendChild(productCard(item, 'combo', config)));
+      items.forEach((item,index) => grid.appendChild(productCard(item, 'combo', config,index)));
     }
     if (empty) empty.hidden = items.length > 0;
     const general = waLink(config, config.whatsapp?.general || '');
@@ -305,14 +270,12 @@
   }
 
   async function load() {
-    const artworkPromise = page === 'home' ? Promise.all([loadHomeArtwork(), loadHomeLayerArt()]) : Promise.resolve();
     try {
-      const response = await fetch(`${base}/api/content.php?v=${Date.now()}`, { cache: 'no-store' });
+      const response = await fetch(`${base}/api/content.php`, { cache: 'no-cache' });
       if (!response.ok) throw new Error('No se pudo cargar la configuración');
       const config = await response.json();
       applyBrand(config);
       if (page === 'home') {
-        await artworkPromise;
         renderHome(config);
       }
       if (page === 'catalog') renderCatalog(config);

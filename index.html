@@ -7,25 +7,33 @@
   <meta name="description" content="Gisel Studio de Belleza — uñas, lashista, depilación, catálogo y combos especiales." />
   <title>Gisel Studio de Belleza</title>
   <link id="site-favicon" rel="icon" href="assets/favicon-final.png" />
-  <link rel="stylesheet" href="styles.css?v=20261030-exact-layers-v7" />
+  <link rel="preload" as="image" href="assets/home-poster-v7.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/home-sprite-v7.webp" />
+  <link rel="stylesheet" href="styles.css?v=20261220-mobile-v1" />
 </head>
 <body data-page="home" data-base=".">
-  <!-- build: home-exact-layers-v7-20261030 -->
+  <!-- build: mobile-v1-20261220 -->
   <main class="poster-shell" aria-label="Gisel Studio de Belleza">
     <img
       id="poster-art"
       class="poster-art"
-      src="data:image/gif;base64,R0lGODlhAQABAAAAACw="
+      src="assets/home-poster-v7.webp"
+      width="512" height="768" fetchpriority="high" decoding="async"
       alt="Gisel Studio de Belleza. Uñas, lashista y depilación. Tu momento de brillar. Combos especiales, catálogo de servicios, WhatsApp y ubicación en Av. Mitre 2047, Posadas."
     />
 
+    <div class="poster-mobile-header" aria-hidden="true"></div>
+    <div class="poster-middle">
     <nav id="socials" class="poster-socials" aria-label="Redes sociales y ubicación"></nav>
     <section id="home-actions" class="poster-actions" aria-label="Enlaces principales"></section>
+    </div>
+    <div class="poster-mobile-footer">
     <a id="bottom-map-hotspot" class="poster-hotspot poster-map-bottom" href="#" target="_blank" rel="noopener" aria-label="Ver ubicación en el mapa">
       <span class="sr-only">Av. Mitre 2047, Posadas</span>
     </a>
+    </div>
   </main>
 
-  <script src="assets/site.js?v=20261030-exact-layers-v7"></script>
+  <script src="assets/site.js?v=20261220-mobile-v1"></script>
 </body>
 </html>

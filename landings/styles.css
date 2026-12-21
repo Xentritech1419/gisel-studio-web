@@ -678,3 +678,18 @@ body::before{
   .featured-promo-hover{display:none}
   .featured-promo-footer strong{font-size:23px}
 }
+
+/* Reserve the image area before a request completes; offscreen cards can
+   skip layout/painting until they approach the visible part of the page. */
+.product-card,.featured-promo-card{
+  content-visibility:auto;
+  contain-intrinsic-size:auto 580px;
+}
+.product-image-wrap,.featured-promo-flyer-wrap{
+  background-color:#efd2d7;
+}
+@media(max-width:680px){
+  .product-card:hover,.featured-promo-card:hover{transform:none}
+  .product-card:hover .product-image,.featured-promo-card--flyer:hover .featured-promo-flyer{transform:none}
+  .page{min-height:100vh;min-height:100dvh}
+}
