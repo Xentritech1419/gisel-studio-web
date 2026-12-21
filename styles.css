@@ -147,71 +147,130 @@ body{
 .social.social--maps{background-image:url("assets/home-sprite-v7.webp");background-size:1163.63636% 1745.45455%;background-position:63.24786% 54.69613%;aspect-ratio:88/88}
 
 
-/* Mobile portrait: keep the logo and address undistorted and let only the
-   ornamental area grow. Dynamic viewport height follows the browser bars. */
-@media(max-width:680px) and (orientation:portrait){
-  body{min-height:100vh;min-height:100dvh}
+/* Full-height mobile artwork. The central ornamental strip alone stretches;
+   header, footer and clickable sprite elements keep their original ratios. */
+@media (max-width:767px) and (orientation:portrait),
+       (max-width:1024px) and (orientation:portrait) and (pointer:coarse){
+  html{
+    --home-viewport-height:100vh;
+    width:100%;
+    min-height:100%;
+    overflow-x:hidden;
+  }
+  @supports (height:100dvh){
+    html{--home-viewport-height:100dvh}
+  }
+  body{
+    display:block;
+    width:100%;
+    min-width:0;
+    min-height:var(--home-viewport-height);
+    margin:0;
+    padding:0;
+    overflow-x:hidden;
+  }
   .poster-shell{
+    /* Definite height, not min-height on a flex child: ensures all three
+       rows occupy the actual visual viewport, with no blank band below. */
+    --canvas-height:max(430px,var(--home-viewport-height));
+    --header-height:min(75.78125vw,calc(var(--canvas-height) * .42));
+    --footer-height:min(16.40625vw,calc(var(--canvas-height) * .105));
+    --middle-height:calc(var(--canvas-height) - var(--header-height) - var(--footer-height));
+    --social-size:clamp(44px,11vw,58px);
+    --mobile-gap:clamp(4px,calc(var(--canvas-height) * .011),12px);
+    --action-width:min(84vw,430px,max(217px,calc((var(--middle-height) - var(--social-size) - var(--mobile-gap) * 5) * 710 / 435)));
+
     display:grid;
-    grid-template-rows:auto minmax(min-content,1fr) auto;
-    width:100%;max-width:none;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:var(--header-height) minmax(0,1fr) var(--footer-height);
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    height:var(--canvas-height);
+    min-height:0;
     aspect-ratio:auto;
-    min-height:100vh;
-    min-height:100dvh;
-    overflow:visible;
+    margin:0;
+    border-radius:0;
+    box-shadow:none;
+    overflow:hidden;
+    background:#fff7f3;
   }
   .poster-art{display:none}
   .poster-mobile-header,.poster-mobile-footer{
     display:block;
     position:relative;
-    background-image:url("assets/home-poster-v7.webp");
-    background-repeat:no-repeat;
-    background-size:100% auto;
+    min-width:0;
+    min-height:0;
+    width:100%;
+    height:100%;
+    aspect-ratio:auto;
+    background-image:url("assets/home-poster-v7.webp"),url("assets/home-middle-v7.webp");
+    background-repeat:no-repeat,no-repeat;
   }
-  .poster-mobile-header{aspect-ratio:512/388;background-position:top center}
-  .poster-mobile-footer{aspect-ratio:512/84;background-position:bottom center}
+  /* Crop the original precisely at the border of the decorative middle.
+     Size by row height, never zoom or crop the logo/text horizontally. */
+  .poster-mobile-header{
+    background-size:auto 197.938144%,100% 100%;
+    background-position:center top,center;
+  }
+  .poster-mobile-footer{
+    background-size:auto 914.285714%,100% 100%;
+    background-position:center bottom,center;
+  }
   .poster-middle{
     display:flex;
     flex-direction:column;
-    justify-content:space-evenly;
+    justify-content:space-around;
     align-items:center;
-    gap:clamp(6px,1.4vh,14px);
-    padding:6px 0 12px;
+    min-width:0;
+    min-height:0;
+    gap:var(--mobile-gap);
+    padding:var(--mobile-gap) 0;
     background:url("assets/home-middle-v7.webp") center/100% 100% no-repeat;
   }
   .poster-socials,.poster-actions{
     position:relative;
     inset:auto;
-    width:100%;
     display:flex;
+    width:100%;
+    min-width:0;
+    min-height:0;
     align-items:center;
     justify-content:center;
   }
-  .poster-socials{gap:clamp(10px,3vw,20px)}
+  .poster-socials{
+    flex:0 0 var(--social-size);
+    gap:clamp(8px,3vw,20px);
+  }
   .poster-socials .social{
     position:relative;
     inset:auto;
-    width:clamp(44px,11vw,58px);
+    width:var(--social-size);
+    height:var(--social-size);
     flex:none;
     aspect-ratio:1;
   }
-  .poster-actions{flex-direction:column;gap:clamp(9px,2vh,22px)}
+  .poster-actions{
+    flex:1 1 auto;
+    flex-direction:column;
+    justify-content:space-evenly;
+    gap:var(--mobile-gap);
+  }
   .poster-actions .action-card{
     position:relative;
     inset:auto;
-    width:84%;
-    max-width:430px;
+    width:var(--action-width);
+    max-width:calc(100% - 24px);
     min-height:44px;
     flex:none;
   }
-  .poster-hotspot{left:20%;top:1%;width:60%;height:70%;min-height:44px}
-}
-
-/* Shorter portrait screens use the original button width so the address
-   remains visible instead of forcing extra scrolling for ordinary phones. */
-@media(max-width:680px) and (orientation:portrait) and (min-aspect-ratio:3/5){
-  .poster-middle{padding:2px 0 5px;gap:4px}
-  .poster-socials .social{width:44px}
-  .poster-actions{gap:6px}
-  .poster-actions .action-card{width:69.35%;max-width:380px}
+  /* Center the map link over the address even on very short screens. */
+  .poster-hotspot{
+    left:50%;
+    top:12%;
+    transform:translateX(-50%);
+    width:min(70%,calc(var(--footer-height) * 3.5));
+    height:76%;
+    min-height:32px;
+  }
 }

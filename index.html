@@ -9,10 +9,27 @@
   <link id="site-favicon" rel="icon" href="assets/favicon-final.png" />
   <link rel="preload" as="image" href="assets/home-poster-v7.webp" fetchpriority="high" />
   <link rel="preload" as="image" href="assets/home-sprite-v7.webp" />
-  <link rel="stylesheet" href="styles.css?v=20261220-mobile-v1" />
+  <link rel="stylesheet" href="styles.css?v=20261220-mobile-v3" />
+  <script>
+    // Older in-app browsers may not support dynamic viewport units.
+    // Keep normal pinch-to-zoom available; resize only at the normal scale.
+    (function () {
+      if (window.CSS && CSS.supports('height', '100dvh')) return;
+      var root=document.documentElement;
+      var viewport=window.visualViewport;
+      function updateHeight(){
+        if (viewport && Math.abs(viewport.scale - 1) > .01) return;
+        var height=viewport ? viewport.height : window.innerHeight;
+        if (height > 0) root.style.setProperty('--home-viewport-height', Math.round(height)+'px');
+      }
+      updateHeight();
+      window.addEventListener('resize',updateHeight,{passive:true});
+      if(viewport) viewport.addEventListener('resize',updateHeight,{passive:true});
+    })();
+  </script>
 </head>
 <body data-page="home" data-base=".">
-  <!-- build: mobile-v1-20261220 -->
+  <!-- build: mobile-v3-20261220 -->
   <main class="poster-shell" aria-label="Gisel Studio de Belleza">
     <img
       id="poster-art"
