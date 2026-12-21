@@ -90,44 +90,14 @@
     if (fc) fc.textContent = brand.city || '';
   }
 
-  function createTikTokArt(size=180) {
-    const canvas=document.createElement('canvas');
-    canvas.width=size; canvas.height=size;
-    const ctx=canvas.getContext('2d');
-    const g=ctx.createLinearGradient(size*.18,size*.12,size*.84,size*.9);
-    g.addColorStop(0,'#f2b29b');
-    g.addColorStop(.42,'#ce6c59');
-    g.addColorStop(1,'#983144');
-    ctx.beginPath();
-    ctx.arc(size/2,size/2,size*.48,0,Math.PI*2);
-    ctx.fillStyle=g; ctx.fill();
-    ctx.lineWidth=size*.025;
-    ctx.strokeStyle='rgba(255,224,205,.95)';
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(size/2,size/2,size*.43,0,Math.PI*2);
-    ctx.lineWidth=size*.012;
-    ctx.strokeStyle='rgba(255,247,239,.55)';
-    ctx.stroke();
-
-    ctx.strokeStyle='#fff8f3';
-    ctx.fillStyle='#fff8f3';
-    ctx.lineCap='round';
-    ctx.lineJoin='round';
-    ctx.lineWidth=size*.09;
-    ctx.beginPath();
-    ctx.moveTo(size*.56,size*.30);
-    ctx.lineTo(size*.56,size*.63);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(size*.56,size*.31);
-    ctx.quadraticCurveTo(size*.67,size*.40,size*.76,size*.40);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(size*.43,size*.68,size*.16,0,Math.PI*2);
-    ctx.stroke();
-    return canvas.toDataURL('image/webp',.95);
-  }
+  // Resolution-independent symbols for crisp social links on any display.
+  // Only these local, constant SVG shapes are rendered, never configuration HTML.
+  const socialSymbols = {
+    instagram:'<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.25" fill="currentColor"/>',
+    facebook:'<path fill="currentColor" d="M13.9 22v-9h3l.45-3.5H13.9V7.26c0-1.01.28-1.7 1.73-1.7h1.85V2.42a24 24 0 0 0-2.7-.14c-2.66 0-4.49 1.63-4.49 4.62v2.58H7.28V13h3.01v9z"/>',
+    tiktok:'<path fill="currentColor" d="M16.6 2.75c.3 2.38 1.65 3.91 4.05 4.07v3.27a8.3 8.3 0 0 1-4.05-1.23v6.76a6.52 6.52 0 1 1-6.52-6.52c.38 0 .74.03 1.09.1v3.42a3.3 3.3 0 1 0 2.17 3.1V2.75z"/>',
+    maps:'<path fill="currentColor" fill-rule="evenodd" d="M12 2a7.5 7.5 0 0 0-7.5 7.5c0 5.3 7.5 12.5 7.5 12.5s7.5-7.2 7.5-12.5A7.5 7.5 0 0 0 12 2zm0 4.2a3.3 3.3 0 1 1 0 6.6 3.3 3.3 0 0 1 0-6.6z" clip-rule="evenodd"/>'
+  };
 
   function renderHome(config) {
     const socials=document.getElementById('socials');
@@ -144,12 +114,7 @@
         a.setAttribute('aria-label',item.label||id);
         if(active){a.target='_blank';a.rel='noopener';}
         else{a.setAttribute('aria-disabled','true');a.addEventListener('click',e=>e.preventDefault());}
-        if(id==='tiktok'){
-          const art=document.createElement('img');
-          art.src=createTikTokArt();
-          art.alt='';
-          a.appendChild(art);
-        }
+        a.innerHTML='<svg class="social-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'+socialSymbols[id]+'</svg>';
         const label=document.createElement('span');
         label.className='sr-only';
         label.textContent=item.label||id;

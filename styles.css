@@ -138,14 +138,36 @@ body{
   .poster-socials .social--maps{left:62.65%}
 }
 
-/* Original artwork, served directly as one shared WebP sprite. */
+/* Original artwork for main action buttons, served as one shared WebP sprite. */
 .action-card.action-card--combos{background-image:url("assets/home-sprite-v7.webp");background-size:144.22535% 1074.12587%;background-position:50.00000% 64.03446%;aspect-ratio:710/143}
 .action-card.action-card--catalogo{background-image:url("assets/home-sprite-v7.webp");background-size:144.22535% 1066.66667%;background-position:50.00000% 75.43103%;aspect-ratio:710/144}
 .action-card.action-card--whatsapp{background-image:url("assets/home-sprite-v7.webp");background-size:144.22535% 1059.31034%;background-position:50.00000% 86.77211%;aspect-ratio:710/145}
-.social.social--instagram{background-image:url("assets/home-sprite-v7.webp");background-size:1163.63636% 1745.45455%;background-position:36.96581% 54.69613%;aspect-ratio:88/88}
-.social.social--facebook{background-image:url("assets/home-sprite-v7.webp");background-size:1163.63636% 1745.45455%;background-position:50.10684% 54.69613%;aspect-ratio:88/88}
-.social.social--maps{background-image:url("assets/home-sprite-v7.webp");background-size:1163.63636% 1745.45455%;background-position:63.24786% 54.69613%;aspect-ratio:88/88}
 
+
+/* Uniform rose-gold medallions with sharp, scalable social symbols. */
+.poster-socials .social{
+  display:grid;
+  place-items:center;
+  color:#fff8f3;
+  border:2px solid transparent;
+  background:
+    radial-gradient(circle at 30% 22%,rgba(255,238,218,.5),transparent 36%) padding-box,
+    linear-gradient(145deg,#d99180 0%,#bf6860 42%,#a4434b 74%,#8e3445 100%) padding-box,
+    conic-gradient(from 32deg,#f1c2a0,#fff2dc,#a85a49,#e2ad87,#fff2d9,#b96d55,#f1c2a0) border-box;
+  box-shadow:inset 0 0 0 1px rgba(255,222,199,.65),
+             inset 0 -3px 6px rgba(111,33,48,.2),
+             0 2px 5px rgba(115,45,53,.22);
+}
+.poster-socials .social-symbol{
+  display:block;
+  width:59%;
+  height:59%;
+  overflow:visible;
+  pointer-events:none;
+  filter:drop-shadow(0 1px 1px rgba(120,36,48,.22));
+}
+.poster-socials .social--facebook .social-symbol{width:62%;height:62%}
+.poster-socials .social--maps .social-symbol{width:61%;height:61%}
 
 /* Full-height mobile artwork. The central ornamental strip alone stretches;
    header, footer and clickable sprite elements keep their original ratios. */
