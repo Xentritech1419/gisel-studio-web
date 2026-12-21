@@ -548,7 +548,9 @@ body::before{
 .featured-promos-grid{
   position:relative;
   z-index:1;
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  max-width:1062px;
+  margin-inline:auto;
   align-items:start;
   gap:22px;
 }
