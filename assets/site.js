@@ -150,6 +150,8 @@
       const byId=new Map((config.homeButtons||[]).map(x=>[x.id,x]));
       ['combos','catalogo','whatsapp'].forEach(id=>{
         const item={...defaults[id],...(byId.get(id)||{})};
+        // Restore the original subtitle if the admin field was left blank.
+        item.eyebrow=String(item.eyebrow??'').trim()||defaults[id].eyebrow;
         if(item.enabled===false)return;
         const a=document.createElement('a');
         a.className=`action-card action-card--${id}`;
