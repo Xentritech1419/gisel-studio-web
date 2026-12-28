@@ -99,6 +99,14 @@
     maps:'<path fill="currentColor" fill-rule="evenodd" d="M12 2a7.5 7.5 0 0 0-7.5 7.5c0 5.3 7.5 12.5 7.5 12.5s7.5-7.2 7.5-12.5A7.5 7.5 0 0 0 12 2zm0 4.2a3.3 3.3 0 1 1 0 6.6 3.3 3.3 0 0 1 0-6.6z" clip-rule="evenodd"/>'
   };
 
+  // The home buttons formerly used low-resolution text baked into a sprite.
+  // Keep their original emblems, but render each one as crisp native artwork.
+  const actionSymbols = {
+    combos:'<g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="4" width="4.4" height="16" rx="2.2" transform="rotate(29 6.4 12)"/><rect x="10.2" y="2.5" width="4.3" height="18" rx="2.15" transform="rotate(29 12.35 11.5)"/><rect x="15.7" y="5" width="4.2" height="15.4" rx="2.1" transform="rotate(29 17.8 12.7)"/><path d="m4 12 3.7 2.1m2.5-3.7 3.7 2.1m1.4 1 3.65 2.1"/></g>',
+    catalogo:'<g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c-5.6 4.5-6 9.3 0 15.7C18 11.3 17.6 6.5 12 2Z"/><path d="M12 18C4.2 18.2 1.8 12.9 2 7.5 8 8.4 11 11.2 12 18Zm0 0c7.8.2 10.2-5.1 10-10.5C16 8.4 13 11.2 12 18Z"/><path d="M4 19c4.7 3.9 11.3 3.9 16 0"/></g>',
+    whatsapp:'<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5a9.5 9.5 0 0 0-8.1 14.4L2.5 22l5-1.4A9.5 9.5 0 1 0 12 2.5Z"/><path d="M8.4 7.5c.3-.4.8-.4 1.1.1l1.1 2c.2.3.1.6-.2.9l-.8.8c.9 1.6 2 2.7 3.7 3.5l.7-.9c.3-.4.7-.4 1-.2l2 1.1c.4.2.4.7.1 1.2-.5 1-1.7 1.6-2.8 1.4-3.8-.7-6.8-3.8-7.7-7.6-.2-1 .4-1.9 1.8-2.3Z"/></g>'
+  };
+
   function renderHome(config) {
     const socials=document.getElementById('socials');
     const socialOrder=['instagram','facebook','tiktok','maps'];
@@ -149,10 +157,23 @@
         a.href=isWa?waLink(config,config.whatsapp?.general||''):linkUrl(item.url);
         if(isWa||/^(https?:)/i.test(item.url||'')){a.target='_blank';a.rel='noopener';}
         a.setAttribute('aria-label',[item.title,item.eyebrow].filter(Boolean).join(' — '));
-        const label=document.createElement('span');
-        label.className='sr-only';
-        label.textContent=item.title;
-        a.appendChild(label);
+        const emblem=document.createElement('span');
+        emblem.className='action-emblem';
+        emblem.setAttribute('aria-hidden','true');
+        emblem.innerHTML='<svg viewBox="0 0 24 24" focusable="false" xmlns="http://www.w3.org/2000/svg">'+actionSymbols[id]+'</svg>';
+        const copy=document.createElement('span');
+        copy.className='action-copy';
+        const title=document.createElement('span');
+        title.className='action-title';
+        title.textContent=item.title;
+        const eyebrow=document.createElement('span');
+        eyebrow.className='action-eyebrow';
+        eyebrow.textContent=item.eyebrow;
+        const arrow=document.createElement('span');
+        arrow.className='action-arrow';
+        arrow.setAttribute('aria-hidden','true');
+        copy.append(title,eyebrow);
+        a.append(emblem,copy,arrow);
         actions.appendChild(a);
       });
     }
